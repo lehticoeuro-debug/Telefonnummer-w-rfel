@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Telefonnummern würfeln</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    background: radial-gradient(circle at 30% 20%, #3a3f8f 0%, #1b1e3c 60%, #0d0e1f 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    padding: 20px;
+  }
+
+  h1.page-title {
+    color: #f5f5ff;
+    font-size: 22px;
+    margin-bottom: 4px;
+    text-align: center;
+  }
+  p.subtitle {
+    color: #b9bce0;
+    font-size: 13px;
+    margin-bottom: 18px;
+    text-align: center;
+  }
+
+  /* --- Phone frame --- */
+  .phone {
+    width: 380px;
+    max-width: 92vw;
+    height: 760px;
+    max-height: 90vh;
+    background: #111225;
+    border-radius: 44px;
+    padding: 16px;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.55), inset 0 0 0 2px #2a2c52;
+    position: relative;
+  }
+
+  .notch {
+    position: absolute;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 140px;
+    height: 24px;
+    background: #111225;
+    border-radius: 0 0 16px 16px;
+    z-index: 5;
+  }
+
+  .screen {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(160deg, #0f6b47 0%, #0a4a30 55%, #062f1e 100%);
+    border-radius: 30px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 48px 18px 24px;
+    position: relative;
+    border: 3px solid #caa24c;
+  }
+
+  .screen::before {
+    content: '';
+    position: absolute;
+    top: -90px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 360px;
+    height: 360px;
+    border-radius: 50%;
+    background: repeating-conic-gradient(#a3111c 0deg 9.73deg, #121212 9.73deg 19.46deg);
+    box-shadow: 0 0 0 8px #caa24c, 0 0 40px rgba(0,0,0,0.5);
+    opacity: 0.3;
+    z-index: 0;
+  }
+
+  .screen::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      repeating-linear-gradient(45deg, rgba(255,255,255,0.02) 0 2px, transparent 2px 10px),
+      repeating-linear-gradient(-45deg, rgba(255,255,255,0.02) 0 2px, transparent 2px 10px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .screen > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .app-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: 0.5px;
+    margin-bottom: 2px;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.4);
+  }
+  .app-sub {
+    font-size: 11px;
+    color: #d7e8dc;
+    margin-bottom: 14px;
+  }
+
+  /* --- Number display --- */
+  .number-display {
+    width: 100%;
+    background: #0c0c0c;
+    border-radius: 18px;
+    padding: 20px 10px;
+    text-align: center;
+    margin-bottom: 20px;
+    box-shadow: inset 0 0 0 3px #caa24c, 0 4px 14px rgba(0,0,0,0.4);
+  }
+  .number-display .label {
+    color: #caa24c;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+    font-weight: 700;
+  }
+  .number-display .digits {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    color: #ffffff;
+    font-size: 32px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    overflow: hidden;
+  }
+  .number-display .digits span {
+    flex: 1 1 0;
+    text-align: center;
+  }
+  .number-display .digits span.first {
+    color: #caa24c;
+  }
+
+  /* --- Dice grid --- */
+  .dice-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    width: 100%;
+    margin-bottom: 20px;
+  }
+
+  .die {
+    aspect-ratio: 1 / 1;
+    background: linear-gradient(145deg, #ffffff, #dfe1ff);
+    border-radius: 16px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    padding: 12%;
+    gap: 4%;
+    box-shadow: 0 4px 10px rgba(60,60,120,0.25), inset 0 0 0 2px #c4c8ff;
+    transition: transform 0.08s ease;
+  }
+
+  .pip {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: transparent;
+    align-self: center;
+    justify-self: center;
+    transition: background 0.05s ease;
+  }
+  .pip.on {
+    background: radial-gradient(circle at 35% 30%, #ff6b5e, #c81e0e 70%);
+    box-shadow: 0 1px 2px rgba(120,10,0,0.4);
+  }
+
+  .die.rolling .pip.on {
+    background: radial-gradient(circle at 35% 30%, #ff9a8f, #e0392a 70%);
+  }
+  .die.rolling {
+    animation: toss 2s cubic-bezier(.36,.15,.2,.95) both;
+  }
+
+  @keyframes toss {
+    0%   { transform: translateY(0)    rotate(0deg)   scale(1); }
+    8%   { transform: translateY(-55px) rotate(70deg)  scale(1.1); }
+    16%  { transform: translateY(-8px)  rotate(160deg) scale(0.92); }
+    24%  { transform: translateY(-40px) rotate(240deg) scale(1.06); }
+    32%  { transform: translateY(-4px)  rotate(330deg) scale(0.95); }
+    42%  { transform: translateY(-30px) rotate(410deg) scale(1.05); }
+    52%  { transform: translateY(-2px)  rotate(490deg) scale(0.96); }
+    62%  { transform: translateY(-20px) rotate(560deg) scale(1.04); }
+    72%  { transform: translateY(-2px)  rotate(620deg) scale(0.97); }
+    82%  { transform: translateY(-10px) rotate(670deg) scale(1.03); }
+    92%  { transform: translateY(-1px)  rotate(705deg) scale(0.99); }
+    100% { transform: translateY(0)    rotate(720deg) scale(1); }
+  }
+
+  .die.settled {
+    animation: pop 0.3s ease;
+  }
+  @keyframes pop {
+    0%   { transform: scale(1.25); background: linear-gradient(145deg, #ffe1de, #ffb3ab); }
+    100% { transform: scale(1); }
+  }
+
+  /* --- Button --- */
+  .next-btn {
+    margin-top: auto;
+    width: 100%;
+    padding: 16px;
+    font-size: 17px;
+    font-weight: 700;
+    color: #fff;
+    background: linear-gradient(135deg, #c2241f, #7a0f18);
+    border: 2px solid #caa24c;
+    border-radius: 16px;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.4);
+    transition: transform 0.1s ease, opacity 0.2s ease;
+  }
+  .next-btn:active { transform: scale(0.97); }
+  .next-btn:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+
+  .hint {
+    font-size: 10.5px;
+    color: #cfe3d6;
+    text-align: center;
+    margin-top: 8px;
+  }
+</style>
+</head>
+<body>
+
+  <h1 class="page-title">📞 Telefonnummern würfeln</h1>
+  <p class="subtitle">Trò chơi luyện đọc số điện thoại tiếng Đức — bấm "Weiter" để đổ 9 viên xúc xắc</p>
+
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="screen">
+      <div class="app-title">Zahlen lesen</div>
+      <div class="app-sub">Lies die Telefonnummer laut auf Deutsch vor</div>
+
+      <div class="number-display">
+        <div class="label">Deine Nummer</div>
+        <div class="digits" id="numberOutput"></div>
+      </div>
+
+      <div class="dice-grid" id="diceGrid"></div>
+
+      <button class="next-btn" id="nextBtn" onclick="rollDice()">🎲 Weiter</button>
+      <p class="hint">Jeder Würfel hat 9 Seiten (1–9)</p>
+    </div>
+  </div>
+
+<script>
+  const diceGrid = document.getElementById('diceGrid');
+  const numberOutput = document.getElementById('numberOutput');
+  const nextBtn = document.getElementById('nextBtn');
+  const DICE_COUNT = 9;
+  const ROLL_DURATION = 2000; // ms
+  const ROLL_INTERVAL = 80;   // ms between face flickers
+
+  // Pip layout positions (3x3 grid, index 0-8):
+  // 0=TL 1=TC 2=TR 3=ML 4=MC 5=MR 6=BL 7=BC 8=BR
+  const PIP_PATTERNS = {
+    1: [4],
+    2: [0, 8],
+    3: [0, 4, 8],
+    4: [0, 2, 6, 8],
+    5: [0, 2, 4, 6, 8],
+    6: [0, 2, 3, 5, 6, 8],
+    7: [0, 2, 3, 4, 5, 6, 8],
+    8: [0, 1, 2, 3, 5, 6, 7, 8],
+    9: [0, 1, 2, 3, 4, 5, 6, 7, 8]
+  };
+
+  // Create die elements, each with 9 pip slots
+  const dieEls = [];
+  for (let i = 0; i < DICE_COUNT; i++) {
+    const die = document.createElement('div');
+    die.className = 'die';
+    for (let p = 0; p < 9; p++) {
+      const pip = document.createElement('div');
+      pip.className = 'pip';
+      die.appendChild(pip);
+    }
+    diceGrid.appendChild(die);
+    dieEls.push(die);
+  }
+  dieEls.forEach(die => setDieFace(die, 1));
+
+  function setDieFace(die, value) {
+    const pips = die.children;
+    const activeSet = new Set(PIP_PATTERNS[value]);
+    for (let p = 0; p < 9; p++) {
+      pips[p].classList.toggle('on', activeSet.has(p));
+    }
+  }
+
+  function randomFace() {
+    // 9-sided die: faces 1–9
+    return Math.floor(Math.random() * 9) + 1;
+  }
+
+  function updateNumberDisplay(digits) {
+    // digits: array of 9 values (or null while not yet settled)
+    numberOutput.innerHTML = '';
+    const firstSpan = document.createElement('span');
+    firstSpan.className = 'first';
+    firstSpan.textContent = '0';
+    numberOutput.appendChild(firstSpan);
+    for (let i = 0; i < DICE_COUNT; i++) {
+      const span = document.createElement('span');
+      span.textContent = digits[i] === null ? '–' : digits[i];
+      numberOutput.appendChild(span);
+    }
+  }
+  updateNumberDisplay(new Array(DICE_COUNT).fill(null));
+
+  function rollDice() {
+    nextBtn.disabled = true;
+    const finalValues = new Array(DICE_COUNT).fill(null);
+
+    dieEls.forEach(die => {
+      die.classList.remove('settled');
+      // force reflow so the animation restarts every click
+      void die.offsetWidth;
+      die.classList.add('rolling');
+    });
+
+    // Flicker random faces during the roll (all dice roll simultaneously)
+    const flickerTimer = setInterval(() => {
+      const flickerValues = [];
+      dieEls.forEach(die => {
+        const v = randomFace();
+        flickerValues.push(v);
+        setDieFace(die, v);
+      });
+      updateNumberDisplay(flickerValues);
+    }, ROLL_INTERVAL);
+
+    // All dice settle together at the end of the roll
+    setTimeout(() => {
+      clearInterval(flickerTimer);
+      dieEls.forEach((die, i) => {
+        const val = randomFace();
+        finalValues[i] = val;
+        setDieFace(die, val);
+        die.classList.remove('rolling');
+        die.classList.add('settled');
+      });
+      updateNumberDisplay(finalValues);
+      nextBtn.disabled = false;
+    }, ROLL_DURATION);
+  }
+</script>
+
+</body>
+</html>
